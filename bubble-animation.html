@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Bubble Animation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: transparent;
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* bubble container */
+        .bubble-ocean {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* app bubble card - scattered positions - NO CLICK EVENTS */
+        .app-bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(3px);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28), 0 0 0 3px rgba(255, 255, 255, 0.85), inset 0 1px 3px rgba(255,255,255,0.9);
+            pointer-events: none;
+            text-align: center;
+            z-index: 100;
+            will-change: transform;
+            animation: riseUp linear forwards;
+            overflow: hidden;
+        }
+
+        /* bubble glossy highlight */
+        .app-bubble::after {
+            content: "";
+            position: absolute;
+            top: 12%;
+            left: 18%;
+            width: 28%;
+            height: 22%;
+            background: radial-gradient(circle, rgba(255,255,250,0.95) 0%, rgba(255,255,255,0) 85%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* real app icon image */
+        .bubble-icon-img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+            margin-bottom: 3px;
+            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
+            border-radius: 10px;
+        }
+
+        .app-name {
+            font-size: 7.5px;
+            font-weight: 700;
+            background: rgba(0, 0, 0, 0.07);
+            padding: 2px 6px;
+            border-radius: 30px;
+            max-width: 50px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            letter-spacing: 0.2px;
+            font-family: system-ui, 'Segoe UI', sans-serif;
+        }
+
+        /* rise keyframes */
+        @keyframes riseUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.92;
+            }
+            25% {
+                opacity: 1;
+            }
+            75% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-115vh) rotate(6deg);
+                opacity: 0;
+            }
+        }
+
+        /* mini soft glow */
+        @keyframes softGlow {
+            0% { filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1)); }
+            100% { filter: drop-shadow(0 5px 12px rgba(0,0,0,0.3)); }
+        }
+
+        .app-bubble {
+            animation: riseUp linear forwards, softGlow 2.8s infinite alternate;
+        }
+
+        .bubble-icon-img {
+            border-radius: 12px;
+            background: rgba(255,255,240,0.4);
+            padding: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .app-bubble { width: 48px; height: 48px; }
+            .bubble-icon-img { width: 28px; height: 28px; }
+            .app-name { font-size: 6.5px; max-width: 44px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bubble-ocean" id="bubbleOcean"></div>
+
+<script>
+// ==================== MASSIVE REAL APPS COLLECTION WITH CDN ICONS ====================
+const REAL_APPS = [
+    { name: "Spotify", iconUrl: "https://cdn.simpleicons.org/spotify/1DB954", fallback: "🎵" },
+    { name: "TikTok", iconUrl: "https://cdn.simpleicons.org/tiktok/010101", fallback: "📱" },
+    { name: "Instagram", iconUrl: "https://cdn.simpleicons.org/instagram/E4405F", fallback: "📸" },
+    { name: "WhatsApp", iconUrl: "https://cdn.simpleicons.org/whatsapp/25D366", fallback: "💬" },
+    { name: "YouTube", iconUrl: "https://cdn.simpleicons.org/youtube/FF0000", fallback: "▶️" },
+    { name: "Netflix", iconUrl: "https://cdn.simpleicons.org/netflix/E50914", fallback: "🎬" },
+    { name: "X", iconUrl: "https://cdn.simpleicons.org/x/000000", fallback: "🐦" },
+    { name: "Snapchat", iconUrl: "https://cdn.simpleicons.org/snapchat/FFFC00", fallback: "👻" },
+    { name: "Telegram", iconUrl: "https://cdn.simpleicons.org/telegram/26A5E4", fallback: "✈️" },
+    { name: "Discord", iconUrl: "https://cdn.simpleicons.org/discord/5865F2", fallback: "🎮" },
+    { name: "Facebook", iconUrl: "https://cdn.simpleicons.org/facebook/1877F2", fallback: "📘" },
+    { name: "Reddit", iconUrl: "https://cdn.simpleicons.org/reddit/FF4500", fallback: "🤖" },
+    { name: "Pinterest", iconUrl: "https://cdn.simpleicons.org/pinterest/BD081C", fallback: "📌" },
+    { name: "Amazon", iconUrl: "https://cdn.simpleicons.org/amazon/FF9900", fallback: "📦" },
+    { name: "Gmail", iconUrl: "https://cdn.simpleicons.org/gmail/EA4335", fallback: "📧" },
+    { name: "Google Maps", iconUrl: "https://cdn.simpleicons.org/googlemaps/4285F4", fallback: "🗺️" },
+    { name: "Uber", iconUrl: "https://cdn.simpleicons.org/uber/000000", fallback: "🚗" },
+    { name: "Zoom", iconUrl: "https://cdn.simpleicons.org/zoom/2D8CFF", fallback: "📹" },
+    { name: "Slack", iconUrl: "https://cdn.simpleicons.org/slack/4A154B", fallback: "💼" },
+    { name: "Twitch", iconUrl: "https://cdn.simpleicons.org/twitch/9146FF", fallback: "🎥" },
+    { name: "Tinder", iconUrl: "https://cdn.simpleicons.org/tinder/FF6B6B", fallback: "🔥" },
+    { name: "VSCO", iconUrl: "https://cdn.simpleicons.org/vsco/000000", fallback: "🎞️" },
+    { name: "Medium", iconUrl: "https://cdn.simpleicons.org/medium/000000", fallback: "📖" },
+    { name: "LinkedIn", iconUrl: "https://cdn.simpleicons.org/linkedin/0A66C2", fallback: "🔗" },
+    { name: "Weather", iconUrl: "https://cdn.simpleicons.org/weatherdotcom/FF6B35", fallback: "☁️" },
+    { name: "Chrome", iconUrl: "https://cdn.simpleicons.org/googlechrome/4285F4", fallback: "🌐" },
+    { name: "Safari", iconUrl: "https://cdn.simpleicons.org/safari/006CFF", fallback: "🧭" },
+    { name: "PayPal", iconUrl: "https://cdn.simpleicons.org/paypal/00457C", fallback: "💸" },
+    { name: "Duolingo", iconUrl: "https://cdn.simpleicons.org/duolingo/58CC71", fallback: "🦉" },
+    { name: "Shazam", iconUrl: "https://cdn.simpleicons.org/shazam/0088FF", fallback: "🎤" },
+    { name: "SoundCloud", iconUrl: "https://cdn.simpleicons.org/soundcloud/FF3300", fallback: "☁️" },
+    { name: "Calm", iconUrl: "https://cdn.simpleicons.org/calm/2E8B57", fallback: "🧘" },
+    { name: "Headspace", iconUrl: "https://cdn.simpleicons.org/headspace/F47D31", fallback: "🧠" },
+    { name: "Figma", iconUrl: "https://cdn.simpleicons.org/figma/F24E1E", fallback: "🎨" },
+    { name: "Canva", iconUrl: "https://cdn.simpleicons.org/canva/00C4CC", fallback: "🖌️" },
+    { name: "Notion", iconUrl: "https://cdn.simpleicons.org/notion/000000", fallback: "📄" },
+    { name: "Threads", iconUrl: "https://cdn.simpleicons.org/threads/000000", fallback: "🧵" },
+    { name: "Signal", iconUrl: "https://cdn.simpleicons.org/signal/3A76F0", fallback: "🔒" },
+    { name: "Viber", iconUrl: "https://cdn.simpleicons.org/viber/7360F2", fallback: "💜" },
+    { name: "LINE", iconUrl: "https://cdn.simpleicons.org/line/00C300", fallback: "💚" },
+    { name: "WeChat", iconUrl: "https://cdn.simpleicons.org/wechat/07C160", fallback: "🟢" },
+    { name: "Alibaba", iconUrl: "https://cdn.simpleicons.org/alibabadotcom/FF6A00", fallback: "🛍️" },
+    { name: "eBay", iconUrl: "https://cdn.simpleicons.org/ebay/E53238", fallback: "🛒" },
+    { name: "Waze", iconUrl: "https://cdn.simpleicons.org/waze/33CCFF", fallback: "🚦" },
+    { name: "Airbnb", iconUrl: "https://cdn.simpleicons.org/airbnb/FF5A5F", fallback: "🏠" },
+    { name: "Booking", iconUrl: "https://cdn.simpleicons.org/bookingdotcom/003580", fallback: "🏨" },
+    { name: "Venmo", iconUrl: "https://cdn.simpleicons.org/venmo/3D95CE", fallback: "💸" },
+    { name: "CashApp", iconUrl: "https://cdn.simpleicons.org/cashapp/00C244", fallback: "💰" },
+    { name: "Coinbase", iconUrl: "https://cdn.simpleicons.org/coinbase/0052FF", fallback: "₿" },
+    { name: "Roblox", iconUrl: "https://cdn.simpleicons.org/roblox/000000", fallback: "🧸" },
+    { name: "Minecraft", iconUrl: "https://cdn.simpleicons.org/minecraft/62B47A", fallback: "⛏️" },
+    { name: "Fortnite", iconUrl: "https://cdn.simpleicons.org/fortnite/000000", fallback: "🎯" },
+    { name: "CapCut", iconUrl: "https://cdn.simpleicons.org/capcut/00C2A8", fallback: "✂️" },
+    { name: "Lightroom", iconUrl: "https://cdn.simpleicons.org/adobelightroom/31A8FF", fallback: "🌈" },
+    { name: "Messenger", iconUrl: "https://cdn.simpleicons.org/messenger/00B2FF", fallback: "💙" },
+    { name: "Outlook", iconUrl: "https://cdn.simpleicons.org/microsoftoutlook/0078D4", fallback: "📫" },
+    { name: "Google Drive", iconUrl: "https://cdn.simpleicons.org/googledrive/4285F4", fallback: "☁️" },
+    { name: "Google Meet", iconUrl: "https://cdn.simpleicons.org/googlemeet/00897B", fallback: "🎥" },
+    { name: "Tumblr", iconUrl: "https://cdn.simpleicons.org/tumblr/36465D", fallback: "💎" },
+    { name: "Picsart", iconUrl: "https://cdn.simpleicons.org/picsart/1A1A1A", fallback: "🎨" },
+    { name: "Among Us", iconUrl: "https://cdn.simpleicons.org/amongus/1F5E3B", fallback: "👾" },
+    { name: "Candy Crush", iconUrl: "https://cdn.simpleicons.org/candycrushsaga/FF5C8A", fallback: "🍬" },
+    { name: "Subway Surfers", iconUrl: "https://cdn.simpleicons.org/subwaysurfers/00A6FF", fallback: "🏃" },
+    { name: "Telegram X", iconUrl: "https://cdn.simpleicons.org/telegram/26A5E4", fallback: "🚀" },
+    { name: "WhatsApp Business", iconUrl: "https://cdn.simpleicons.org/whatsapp/25D366", fallback: "💼" },
+    { name: "Snapchat Lite", iconUrl: "https://cdn.simpleicons.org/snapchat/FFFC00", fallback: "👻" },
+    { name: "Firefox", iconUrl: "https://cdn.simpleicons.org/firefox/FF7139", fallback: "🦊" },
+    { name: "Opera", iconUrl: "https://cdn.simpleicons.org/opera/FF1B2D", fallback: "🅾️" },
+    { name: "Brave", iconUrl: "https://cdn.simpleicons.org/brave/FB542B", fallback: "🦁" },
+    { name: "Discord Lite", iconUrl: "https://cdn.simpleicons.org/discord/5865F2", fallback: "🎙️" }
+];
+
+function getRandomApp() {
+    return REAL_APPS[Math.floor(Math.random() * REAL_APPS.length)];
+}
+
+const ocean = document.getElementById('bubbleOcean');
+let activeBubbles = new Set();
+let animationFrameId = null;
+let lastFrameTime = 0;
+let spawnAccumulator = 0;
+
+// Constant rise speed - smooth endless stream
+const RISE_DURATION = 8.2;
+const BUBBLES_PER_SECOND = 4.5;
+
+// Spatial distribution system to prevent clustering
+let occupiedGrid = new Map();
+const GRID_CELL_SIZE = 85;
+
+function getCellKey(x, y) {
+    const cellX = Math.floor(x / GRID_CELL_SIZE);
+    const cellY = Math.floor(y / GRID_CELL_SIZE);
+    return `${cellX},${cellY}`;
+}
+
+function isAreaClear(x, y, bubbleSize) {
+    const checkRadius = bubbleSize + 8;
+    const cellX = Math.floor(x / GRID_CELL_SIZE);
+    const cellY = Math.floor(y / GRID_CELL_SIZE);
+    
+    for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+            const key = `${cellX + dx},${cellY + dy}`;
+            const bubblesInCell = occupiedGrid.get(key);
+            if (bubblesInCell) {
+                for (const existing of bubblesInCell) {
+                    const dxPos = existing.x - x;
+                    const dyPos = existing.y - y;
+                    const dist = Math.sqrt(dxPos * dxPos + dyPos * dyPos);
+                    if (dist < checkRadius) {
+                        return false;
+                    }
+                }
+            }
+        }
+    }
+    return true;
+}
+
+function registerPosition(x, y, bubbleId) {
+    const cellKey = getCellKey(x, y);
+    if (!occupiedGrid.has(cellKey)) {
+        occupiedGrid.set(cellKey, []);
+    }
+    occupiedGrid.get(cellKey).push({ x, y, id: bubbleId });
+}
+
+function unregisterPosition(x, y, bubbleId) {
+    const cellKey = getCellKey(x, y);
+    if (occupiedGrid.has(cellKey)) {
+        const bubbles = occupiedGrid.get(cellKey);
+        const index = bubbles.findIndex(b => b.id === bubbleId);
+        if (index !== -1) bubbles.splice(index, 1);
+        if (bubbles.length === 0) occupiedGrid.delete(cellKey);
+    }
+}
+
+let bubbleIdCounter = 0;
+
+function getScatteredHorizontalPosition(bubbleSize, bubbleId) {
+    const margin = 12;
+    const maxAttempts = 25;
+    
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        const randomX = margin + Math.random() * (window.innerWidth - bubbleSize - margin * 2);
+        const tempY = window.innerHeight + 10;
+        
+        if (isAreaClear(randomX, tempY, bubbleSize)) {
+            return randomX;
+        }
+    }
+    
+    return margin + Math.random() * (window.innerWidth - bubbleSize - margin * 2);
+}
+
+function createRisingBubble() {
+    const app = getRandomApp();
+    const bubble = document.createElement('div');
+    bubble.className = 'app-bubble';
+    const bubbleId = bubbleIdCounter++;
+    
+    const bubbleSize = 44 + Math.floor(Math.random() * 20);
+    bubble.style.width = `${bubbleSize}px`;
+    bubble.style.height = `${bubbleSize}px`;
+    
+    const iconImg = document.createElement('img');
+    iconImg.className = 'bubble-icon-img';
+    iconImg.src = app.iconUrl;
+    iconImg.alt = app.name;
+    iconImg.loading = 'eager';
+    
+    iconImg.onerror = () => {
+        if (iconImg.parentNode) {
+            const emojiSpan = document.createElement('div');
+            emojiSpan.style.fontSize = '28px';
+            emojiSpan.style.display = 'flex';
+            emojiSpan.style.alignItems = 'center';
+            emojiSpan.style.justifyContent = 'center';
+            emojiSpan.style.width = '32px';
+            emojiSpan.style.height = '32px';
+            emojiSpan.textContent = app.fallback;
+            iconImg.parentNode.insertBefore(emojiSpan, iconImg);
+            iconImg.remove();
+        }
+    };
+    
+    const nameSpan = document.createElement('div');
+    nameSpan.className = 'app-name';
+    nameSpan.textContent = app.name;
+    
+    bubble.appendChild(iconImg);
+    bubble.appendChild(nameSpan);
+    
+    const leftPos = getScatteredHorizontalPosition(bubbleSize, bubbleId);
+    bubble.style.left = `${leftPos}px`;
+    
+    const startY = window.innerHeight + 4 + (Math.random() * 15);
+    bubble.style.top = `${startY}px`;
+    
+    bubble.style.animation = `riseUp ${RISE_DURATION}s linear forwards`;
+    
+    const startRotate = (Math.random() - 0.5) * 14;
+    bubble.style.transform = `rotate(${startRotate}deg)`;
+    
+    bubble.dataset.bubbleId = bubbleId;
+    bubble.dataset.posX = leftPos;
+    bubble.dataset.posY = startY;
+    
+    registerPosition(leftPos, startY, bubbleId);
+    
+    // NO CLICK HANDLERS - bubbles are purely decorative and unpoppable
+    
+    bubble.addEventListener('animationend', () => {
+        if (bubble.parentNode) {
+            unregisterPosition(leftPos, startY, bubbleId);
+            bubble.remove();
+        }
+        activeBubbles.delete(bubble);
+    });
+    
+    ocean.appendChild(bubble);
+    activeBubbles.add(bubble);
+    
+    return bubble;
+}
+
+function startInfiniteSpawnLoop() {
+    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    
+    function spawnLoop(now) {
+        if (!ocean || !document.body) {
+            animationFrameId = requestAnimationFrame(spawnLoop);
+            return;
+        }
+        
+        let delta = Math.min(0.033, (now - lastFrameTime) / 1000);
+        if (delta > 0.03) delta = 0.03;
+        
+        if (lastFrameTime && delta > 0) {
+            spawnAccumulator += delta * BUBBLES_PER_SECOND;
+            
+            let spawnCount = Math.floor(spawnAccumulator);
+            if (spawnCount > 0) {
+                const maxPerFrame = 6;
+                const actualSpawn = Math.min(spawnCount, maxPerFrame);
+                for (let i = 0; i < actualSpawn; i++) {
+                    if (activeBubbles.size < 220) {
+                        createRisingBubble();
+                    } else {
+                        if (Math.random() < 0.65) createRisingBubble();
+                    }
+                }
+                spawnAccumulator -= actualSpawn;
+            }
+        }
+        
+        lastFrameTime = now;
+        animationFrameId = requestAnimationFrame(spawnLoop);
+    }
+    
+    lastFrameTime = performance.now();
+    spawnAccumulator = 0;
+    animationFrameId = requestAnimationFrame(spawnLoop);
+}
+
+function seedScatteredBubbles(count = 70) {
+    for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+            createRisingBubble();
+        }, i * 28);
+    }
+}
+
+function maintainScatteredFlow() {
+    if (activeBubbles.size < 35) {
+        for (let i = 0; i < 15; i++) {
+            setTimeout(() => createRisingBubble(), i * 25);
+        }
+    }
+    setTimeout(maintainScatteredFlow, 4800);
+}
+
+let resizeTimeout;
+function onWindowResize() {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+        occupiedGrid.clear();
+        
+        const bubbles = Array.from(activeBubbles);
+        bubbles.forEach(bubble => {
+            const bubbleWidth = bubble.offsetWidth;
+            const newLeft = Math.max(10, Math.min(window.innerWidth - bubbleWidth - 10, 
+                Math.random() * (window.innerWidth - bubbleWidth - 20) + 10));
+            bubble.style.left = `${newLeft}px`;
+            
+            const bubbleId = parseInt(bubble.dataset.bubbleId);
+            const newY = parseFloat(bubble.style.top);
+            if (!isNaN(bubbleId)) {
+                registerPosition(newLeft, newY, bubbleId);
+                bubble.dataset.posX = newLeft;
+            }
+        });
+    }, 200);
+}
+
+window.addEventListener('resize', onWindowResize);
+
+startInfiniteSpawnLoop();
+seedScatteredBubbles(70);
+maintainScatteredFlow();
+
+setInterval(() => {
+    const allBubbles = document.querySelectorAll('.app-bubble');
+    allBubbles.forEach(bubble => {
+        const topPos = parseFloat(bubble.style.top);
+        if (topPos && topPos < -350) {
+            const storedId = parseInt(bubble.dataset.bubbleId);
+            const storedX = parseFloat(bubble.dataset.posX);
+            const storedY = parseFloat(bubble.dataset.posY);
+            if (!isNaN(storedId)) unregisterPosition(storedX, storedY, storedId);
+            if (bubble.parentNode) bubble.remove();
+            activeBubbles.delete(bubble);
+        }
+    });
+}, 12000);
+</script>
+</body>
+</html>

@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moburst - Admin Dashboard</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f5a623">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Admin specific styles */
+  .admin-login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #050810, #0c1122);
+    padding: 20px;
+  }
+  .admin-login-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 48px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+  }
+  .admin-login-box h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+  }
+  .admin-login-box .admin-sub {
+    color: var(--text3);
+    margin-bottom: 32px;
+  }
+  .admin-login-box .form-group {
+    text-align: left;
+  }
+  .admin-login-box .btn-primary {
+    width: 100%;
+    margin-top: 8px;
+  }
+  .admin-panel {
+    display: none;
+  }
+  .admin-sidebar {
+    background: var(--bg2);
+  }
+  .admin-stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .txn-filter {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 8px 18px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: rgba(245,166,35,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn-sm {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text2);
+    transition: all 0.2s;
+  }
+  .btn-sm:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .user-actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+  .user-actions-grid .btn-sm {
+    white-space: nowrap;
+    text-align: center;
+    font-size: 0.72rem;
+    padding: 4px 6px;
+  }
+  .btn-sm-danger {
+    border-color: rgba(239,68,68,0.3);
+    color: var(--red);
+  }
+  .btn-sm-danger:hover {
+    background: rgba(239,68,68,0.1);
+  }
+  .btn-approve {
+    background: rgba(16,185,129,0.15);
+    color: var(--green);
+    border: 1px solid rgba(16,185,129,0.3);
+    padding: 4px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-approve:hover {
+    background: rgba(16,185,129,0.3);
+  }
+  .btn-reject {
+    background: rgba(239,68,68,0.1);
+    color: var(--red);
+    border: 1px solid rgba(239,68,68,0.2);
+    padding: 4px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-reject:hover {
+    background: rgba(239,68,68,0.2);
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .badge-green {
+    background: rgba(16,185,129,0.15);
+    color: var(--green);
+  }
+  .badge-red {
+    background: rgba(239,68,68,0.15);
+    color: var(--red);
+  }
+  .badge-orange {
+    background: rgba(245,166,35,0.15);
+    color: var(--accent);
+  }
+  .badge-blue {
+    background: rgba(59,130,246,0.15);
+    color: var(--blue);
+  }
+  .user-avatar-sm {
+    width: 36px;
+    height: 36px;
+    background: var(--grad);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .mini-user-list, .pending-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mini-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    background: var(--bg3);
+    border-radius: 10px;
+  }
+  .mini-user-av {
+    width: 32px;
+    height: 32px;
+    background: var(--grad-blue);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .mini-user-info {
+    flex: 1;
+    font-size: 0.85rem;
+  }
+  .mini-user-email {
+    font-size: 0.75rem;
+    color: var(--text3);
+  }
+  .mini-user-time {
+    font-size: 0.75rem;
+    color: var(--text3);
+  }
+  .pending-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background: var(--bg3);
+    border-radius: 10px;
+  }
+  .pending-name {
+    font-size: 0.85rem;
+  }
+  .pending-amount {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .pending-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .top-users {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .top-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    background: var(--bg3);
+    border-radius: 10px;
+  }
+  .top-rank {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--accent);
+    width: 32px;
+  }
+  .top-name {
+    flex: 1;
+    font-size: 0.9rem;
+  }
+  .top-val {
+    color: var(--green);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .search-input {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    width: 240px;
+  }
+  .search-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .txn-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+  }
+  .txn-table {
+    width: 100%;
+    min-width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    table-layout: auto;
+  }
+  /* Users table specifically — constrain to screen */
+  #admin-users-tbody ~ * ,
+  .users-table {
+    table-layout: fixed;
+  }
+  .txn-table th {
+    padding: 10px 12px;
+    text-align: left;
+    color: var(--text3);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.75rem;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+  .txn-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text2);
+    vertical-align: top;
+  }
+  .txn-table tr:last-child td {
+    border-bottom: none;
+  }
+  .txn-table tr:hover td {
+    background: rgba(255,255,255,0.02);
+  }
+  /* Users table column widths */
+  .users-table th:nth-child(1) { width: 200px; }   /* User */
+  .users-table th:nth-child(2) { width: 120px; }   /* Balance */
+  .users-table th:nth-child(3) { width: 90px; }    /* Credit */
+  .users-table th:nth-child(4) { width: 70px; }    /* Uploads */
+  .users-table th:nth-child(5) { width: 90px; }    /* Status */
+  .users-table th:nth-child(6) { width: 180px; }   /* Actions */
+  .admin-tab {
+    display: none;
+  }
+  .admin-tab.active {
+    display: block;
+  }
+  .dash-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .dash-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+  }
+  .dash-date {
+    color: var(--text3);
+    font-size: 0.85rem;
+  }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: transform 0.2s;
+  }
+  .stat-card:hover {
+    transform: translateY(-3px);
+  }
+  .stat-card.gold {
+    border-color: rgba(245,166,35,0.3);
+  }
+  .stat-card.blue {
+    border-color: rgba(59,130,246,0.3);
+  }
+  .stat-card.green {
+    border-color: rgba(16,185,129,0.3);
+  }
+  .stat-card.purple {
+    border-color: rgba(139,92,246,0.3);
+  }
+  .stat-icon {
+    font-size: 2rem;
+  }
+  .stat-card div {
+    display: flex;
+    flex-direction: column;
+  }
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+  }
+  .stat-label {
+    color: var(--text3);
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .dash-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .dash-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    margin-bottom: 16px;
+    font-size: 1rem;
+  }
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+  }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 32px;
+    width: 480px;
+    max-width: 90vw;
+  }
+  .modal h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 20px;
+  }
+  .form-group {
+    margin-bottom: 20px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .modal-btns {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .btn-primary {
+    background: var(--grad);
+    color: #fff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(245,166,35,0.35);
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 22px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-outline:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    z-index: 9999;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 0.9rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  .toast.success {
+    border-color: rgba(16,185,129,0.4);
+  }
+  .toast.error {
+    border-color: rgba(239,68,68,0.4);
+  }
+  .toast.info {
+    border-color: rgba(59,130,246,0.4);
+  }
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  /* ── Admin Responsive Layout ─────────────────────────── */
+  @media (max-width: 900px) {
+    /* Sidebar collapses — main fills full width */
+    .sidebar { display: none !important; }
+    .dash-main { margin-left: 0 !important; padding: 16px !important; width: 100% !important; box-sizing: border-box; }
+
+    /* Stats grids go single column on small screens */
+    .stats-row, .dash-grid-2, .admin-stats-row { grid-template-columns: 1fr; }
+
+    /* Headers stack */
+    .dash-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .dash-header h2 { font-size: 1.3rem; }
+
+    /* Filter buttons scroll horizontally */
+    .txn-filter { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
+    .filter-btn { white-space: nowrap; flex-shrink: 0; }
+
+    /* Tables: scroll horizontally, don't overflow page */
+    .txn-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .txn-table { font-size: 0.75rem; }
+    .txn-table th, .txn-table td { padding: 7px 8px; }
+
+    /* Users table: scroll horizontally on mobile */
+    .users-table { min-width: 480px; }
+    .user-actions-grid { grid-template-columns: 1fr 1fr; gap: 3px; }
+    .btn-sm { padding: 4px 6px; font-size: 0.7rem; }
+
+    /* Cards full-width */
+    .dash-card { padding: 16px; border-radius: 16px; }
+
+    /* Modals full-screen on mobile */
+    .modal-box { max-width: 95vw !important; width: 95vw !important; max-height: 90vh; overflow-y: auto; padding: 20px !important; }
+
+    /* Admin top bar: add a simple top header since sidebar is hidden */
+    .admin-topbar { display: flex !important; }
+
+    /* Overview stat cards 2-column grid */
+    .admin-stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    /* Pending list items */
+    .pending-item { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .pending-actions { width: 100%; display: flex; gap: 6px; }
+    .btn-approve, .btn-reject { flex: 1; text-align: center; }
+  }
+
+  @media (max-width: 480px) {
+    .admin-stats-row { grid-template-columns: 1fr; }
+    .txn-table { min-width: 480px; font-size: 0.72rem; }
+    .txn-table th, .txn-table td { padding: 6px 8px; }
+    .dash-main { padding: 12px !important; }
+    .dash-card { padding: 12px; }
+  }
+
+  /* Admin top bar shown on mobile when sidebar is hidden */
+  .admin-topbar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    margin: -16px -16px 16px -16px;
+  }
+  .admin-topbar-brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; }
+  .admin-topbar-brand span { color: var(--accent); }
+  .admin-tab-nav {
+    display: none;
+  }
+  @media (max-width: 900px) {
+    .admin-tab-nav {
+      display: flex;
+      overflow-x: auto;
+      gap: 6px;
+      margin: 0 -16px 16px -16px;
+      padding: 0 16px 8px;
+      border-bottom: 1px solid var(--border);
+      -webkit-overflow-scrolling: touch;
+    }
+    .admin-tab-nav::-webkit-scrollbar { height: 3px; }
+    .admin-tab-nav button {
+      flex-shrink: 0;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .admin-tab-nav button.active,
+    .admin-tab-nav button:hover {
+      background: rgba(245,166,35,0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  }
+
+  /* ── Collapsible sidebar ── */
+  #admin-sidebar {
+    transition: width 0.25s ease;
+    overflow: hidden;
+  }
+  #admin-sidebar.collapsed {
+    width: 62px;
+    padding: 24px 8px;
+  }
+  #admin-sidebar.collapsed .nav-label,
+  #admin-sidebar.collapsed .sidebar-user-info,
+  #admin-sidebar.collapsed .brand-full { display: none; }
+  #admin-sidebar.collapsed .brand-icon { display: inline; }
+  .brand-icon { display: none; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; color: var(--accent); }
+  #admin-sidebar.collapsed .nav-item { justify-content: center; padding: 12px 8px; }
+  #admin-sidebar.collapsed .sidebar-user { justify-content: center; }
+  #admin-sidebar.collapsed .logout-btn { margin-left: 0; }
+  .dash-main.sidebar-collapsed { margin-left: 62px; }
+  .sidebar-collapse-btn {
+    position: absolute; right: -13px; top: 28px;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--bg2); border: 1px solid var(--border);
+    color: var(--text3); cursor: pointer; font-size: 0.65rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; z-index: 10;
+  }
+  .sidebar-collapse-btn:hover { border-color: var(--accent); color: var(--accent); }
+  #admin-sidebar.collapsed .sidebar-collapse-btn { right: -13px; transform: rotate(180deg); }
+  /* Ensure aside is positioned relative for absolute toggle button */
+  .admin-sidebar { position: fixed !important; }
+</style>
+</head>
+<body>
+
+<!-- ADMIN LOGIN OVERLAY -->
+<div id="admin-login" class="admin-login-container" style="display:none;">
+  <div class="admin-login-box">
+    <div class="logo" style="font-size:2rem;margin-bottom:16px;">Mo<span>burst</span></div>
+    <h2>Admin Access</h2>
+    <p class="admin-sub">Enter your admin credentials to continue</p>
+    <div class="form-group">
+      <label>Username or Email</label>
+      <input type="text" id="admin-username" placeholder="Admin username" autocomplete="username">
+    </div>
+    <div class="form-group" style="margin-top:16px;">
+      <label>Password</label>
+      <input type="password" id="admin-password" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <div id="admin-login-error" style="display:none;color:#ef4444;font-size:0.85rem;margin-top:10px;text-align:left;"></div>
+    <button class="btn-primary" id="admin-login-btn" onclick="adminLogin()" style="width:100%;margin-top:20px;">Login to Admin Panel →</button>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD PANEL -->
+<div id="admin-panel" class="admin-panel" style="display: none;">
+  <div class="dashboard-page active" style="display: flex; min-height: 100vh;">
+    <aside class="sidebar admin-sidebar" id="admin-sidebar">
+      <button class="sidebar-collapse-btn" id="sidebar-toggle-btn" onclick="toggleAdminSidebar()" title="Collapse sidebar">&#x25C4;</button>
+      <div class="sidebar-brand"><span class="brand-full">Mo<span>burst</span> <small>ADMIN</small></span><span class="brand-icon">M</span></div>
+      <nav class="sidebar-nav">
+        <a class="nav-item active" onclick="showAdminTab('overview')"><span>📊</span><span class="nav-label"> Overview</span></a>
+        <a class="nav-item" onclick="showAdminTab('users')"><span>👥</span><span class="nav-label"> Users</span></a>
+        <a class="nav-item" onclick="showAdminTab('ads-mgmt')"><span>📱</span><span class="nav-label"> Manage Apps</span></a>
+        <a class="nav-item" onclick="showAdminTab('transactions')"><span>💳</span><span class="nav-label"> Transactions</span></a>
+        <a class="nav-item" onclick="showAdminTab('analytics')"><span>📈</span><span class="nav-label"> Analytics</span></a>
+        <a class="nav-item" onclick="showAdminTab('ip-logs')"><span>🌐</span><span class="nav-label"> IP Logs</span></a>
+        <a class="nav-item" onclick="showAdminTab('settings')"><span>⚙️</span><span class="nav-label"> Settings</span></a>
+      </nav>
+      <div class="sidebar-user">
+        <div class="user-avatar-sm admin-av">AD</div>
+        <div class="sidebar-user-info">
+          <div>Administrator</div>
+          <div class="user-tier">🔑 Super Admin</div>
+        </div>
+        <button onclick="logout()" class="logout-btn">↩</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <!-- MOBILE TOP BAR (visible only on small screens) -->
+      <div class="admin-topbar">
+        <div class="admin-topbar-brand">Mo<span>burst</span> <small style="font-size:0.55rem;background:var(--red);color:#fff;padding:2px 6px;border-radius:4px;vertical-align:middle;margin-left:4px;">ADMIN</small></div>
+        <button onclick="adminLogout()" style="background:none;border:1px solid var(--border);color:var(--text3);padding:6px 12px;border-radius:8px;font-size:0.78rem;cursor:pointer;">Logout</button>
+      </div>
+      <!-- MOBILE TAB NAV (visible only on small screens) -->
+      <nav class="admin-tab-nav">
+        <button class="active" onclick="showAdminTab('overview');setMobileTabActive(this)">📊 Overview</button>
+        <button onclick="showAdminTab('users');setMobileTabActive(this)">👥 Users</button>
+        <button onclick="showAdminTab('ads-mgmt');setMobileTabActive(this)">📱 Apps</button>
+        <button onclick="showAdminTab('transactions');setMobileTabActive(this)">💳 Txns</button>
+        <button onclick="showAdminTab('analytics');setMobileTabActive(this)">📈 Analytics</button>
+        <button onclick="showAdminTab('ip-logs');setMobileTabActive(this)">🌐 IP Logs</button>
+        <button onclick="showAdminTab('settings');setMobileTabActive(this)">⚙️ Settings</button>
+      </nav>
+      <!-- ADMIN OVERVIEW TAB -->
+      <div id="atab-overview" class="admin-tab active">
+        <div class="dash-header">
+          <h2>Admin Dashboard 🔑</h2>
+          <div class="dash-date" id="admin-date"></div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card gold">
+            <div class="stat-icon">👥</div>
+            <div>
+              <span class="stat-val" id="a-total-users">0</span>
+              <span class="stat-label">Total Users</span>
+            </div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-icon">📱</div>
+            <div>
+              <span class="stat-val" id="a-total-ads">0</span>
+              <span class="stat-label">Total Uploads</span>
+            </div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon">💸</div>
+            <div>
+              <span class="stat-val" id="a-total-paid">$0</span>
+              <span class="stat-label">Total Paid Out</span>
+            </div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-icon">🏦</div>
+            <div>
+              <span class="stat-val" id="a-platform-rev">$0</span>
+              <span class="stat-label">Platform Revenue</span>
+            </div>
+          </div>
+        </div>
+        <div class="dash-grid-2">
+          <div class="dash-card">
+            <div class="card-title">📝 Recent Signups</div>
+            <div class="mini-user-list" id="admin-recent-users"></div>
+          </div>
+          <div class="dash-card">
+            <div class="card-title">⏳ Pending Withdrawals</div>
+            <div class="pending-list" id="admin-pending"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN USERS TAB -->
+      <div id="atab-users" class="admin-tab">
+        <div class="dash-header">
+          <h2>👥 User Management</h2>
+          <div style="display: flex; gap: 12px;">
+            <input type="text" class="search-input" id="admin-user-search" placeholder="Search users..." onkeyup="searchUsers(this.value)">
+            <button class="btn-primary" onclick="openAddUserModal()" style="white-space: nowrap;">+ Add User</button>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div class="txn-table-wrap">
+            <table class="txn-table users-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Balance</th>
+                  <th>Credit</th>
+                  <th>IP Address</th>
+                  <th>Uploads</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN APPS MANAGEMENT TAB -->
+      <div id="atab-ads-mgmt" class="admin-tab">
+        <div class="dash-header">
+          <h2>📱 App Management</h2>
+          <button class="btn-primary" onclick="openAddAdModal()">+ Add New App</button>
+        </div>
+        <div class="dash-card">
+          <div class="txn-table-wrap">
+            <table class="txn-table">
+              <thead>
+                <tr>
+                  <th>App</th>
+                  <th>Category</th>
+                  <th>Value</th>
+                  <th>Commission</th>
+                  <th>Total Rebate</th>
+                  <th>Uploads</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-ads-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN TRANSACTIONS TAB -->
+      <div id="atab-transactions" class="admin-tab">
+        <div class="dash-header">
+          <h2>💳 All Transactions</h2>
+        </div>
+        <div class="txn-filter">
+          <button class="filter-btn active" onclick="filterTxns('all',this)">All</button>
+          <button class="filter-btn" onclick="filterTxns('deposit',this)">Deposits</button>
+          <button class="filter-btn" onclick="filterTxns('withdrawal',this)">Withdrawals</button>
+          <button class="filter-btn" onclick="filterTxns('earning',this)">Earnings</button>
+          <button class="filter-btn" onclick="filterTxns('pending',this)">Pending</button>
+        </div>
+        <div class="dash-card">
+          <div class="txn-table-wrap">
+            <table class="txn-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>User</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Method/Wallet</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-txn-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN ANALYTICS TAB -->
+      <div id="atab-analytics" class="admin-tab">
+        <div class="dash-header">
+          <h2>📈 Analytics</h2>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card gold">
+            <div class="stat-icon">📅</div>
+            <div>
+              <span class="stat-val" id="a-today-earn">$0</span>
+              <span class="stat-label">Today's Payouts</span>
+            </div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-icon">📅</div>
+            <div>
+              <span class="stat-val" id="a-week-earn">$0</span>
+              <span class="stat-label">This Week</span>
+            </div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon">🔄</div>
+            <div>
+              <span class="stat-val" id="a-active-users">0</span>
+              <span class="stat-label">Active Today</span>
+            </div>
+          </div>
+        </div>
+        <div class="dash-grid-2">
+          <div class="dash-card">
+            <div class="card-title">🏆 Top Earning Users</div>
+            <div class="top-users" id="top-earners"></div>
+          </div>
+          <div class="dash-card">
+            <div class="card-title">📱 Top Performing Apps</div>
+            <div class="top-users" id="top-ads"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN IP LOGS TAB -->
+      <div id="atab-ip-logs" class="admin-tab">
+        <div class="dash-header">
+          <h2>🌐 IP Access Logs</h2>
+        </div>
+        <div class="dash-card">
+          <div class="txn-table-wrap">
+            <table class="txn-table">
+              <thead>
+                <tr>
+                  <th>IP Address</th>
+                  <th>User</th>
+                  <th>Action</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="ip-logs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS TAB -->
+      <div id="atab-settings" class="admin-tab">
+        <div class="dash-header"><h2>⚙️ App Settings</h2></div>
+
+        <!-- Customer Service -->
+        <div class="dash-card" style="max-width:520px;margin-bottom:1.5rem">
+          <h3 style="margin:0 0 1rem;font-size:1rem;color:var(--text1)">📞 Customer Service</h3>
+          <p style="color:var(--text3);font-size:0.85rem;margin:0 0 1.2rem">Telegram username users are linked to when they tap the support icon.</p>
+          <div class="form-group">
+            <label for="setting-telegram">Telegram Username</label>
+            <div style="display:flex;gap:0.5rem;align-items:center">
+              <span style="color:var(--text3);padding:0 0.25rem">@</span>
+              <input type="text" id="setting-telegram" placeholder="e.g. MoburstSupport" style="flex:1">
+            </div>
+            <small style="color:var(--text3);font-size:0.78rem;margin-top:0.4rem;display:block">Do not include the @ symbol.</small>
+          </div>
+          <button class="btn-primary" onclick="saveSettings()" style="margin-top:0.5rem">💾 Save Settings</button>
+          <div id="settings-msg" style="margin-top:0.75rem;font-size:0.85rem;display:none"></div>
+        </div>
+
+        <!-- Special Apps -->
+        <div class="dash-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+            <h3 style="margin:0;font-size:1rem;color:var(--text1)">⭐ Special Apps</h3>
+            <button class="btn-primary" onclick="openAddSpecialAppModal()">+ Add Special App</button>
+          </div>
+          <p style="color:var(--text3);font-size:0.85rem;margin:0 0 1rem">These apps can be injected at a specific upload position for any user via the Consecutive Order action in User Management.</p>
+          <div class="txn-table-wrap">
+            <table class="txn-table">
+              <thead><tr><th>App</th><th>Value</th><th>Actions</th></tr></thead>
+              <tbody id="special-apps-tbody"><tr><td colspan="3" style="color:var(--text3);text-align:center">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- RESET PASSWORD MODAL -->
+<div id="reset-pass-modal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <h3>Reset User Password</h3>
+    <div class="form-group">
+      <label>User</label>
+      <input type="text" id="reset-pass-userid" disabled>
+    </div>
+    <div class="form-group">
+      <label>Password Type</label>
+      <select id="reset-pass-type">
+        <option value="login">Login Password</option>
+        <option value="withdraw">Withdrawal Password</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>New Password</label>
+      <input type="password" id="reset-pass-new" placeholder="Min 4 characters">
+    </div>
+    <div class="modal-btns">
+      <button class="btn-outline" onclick="closeResetPassModal()">Cancel</button>
+      <button class="btn-primary" onclick="submitResetPassword()">Reset Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD APP MODAL -->
+<div id="add-ad-modal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <h3>Add New App</h3>
+    <div class="form-group">
+      <label>App Name</label>
+      <input type="text" id="new-ad-name" placeholder="GameZone Pro">
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select id="new-ad-cat">
+        <option>Social Media</option>
+        <option>Video</option>
+        <option>Music</option>
+        <option>Shopping</option>
+        <option>Food</option>
+        <option>Finance</option>
+        <option>Education</option>
+        <option>Fitness</option>
+        <option>Gaming</option>
+        <option>Travel</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Value ($)</label>
+      <input type="number" id="new-ad-value" placeholder="0.50" step="0.01" min="0.01">
+    </div>
+    <div class="form-group">
+      <label>Icon Emoji</label>
+      <input type="text" id="new-ad-icon" placeholder="🎮">
+    </div>
+    <div class="modal-btns">
+      <button class="btn-outline" onclick="closeAddAdModal()">Cancel</button>
+      <button class="btn-primary" onclick="addNewAd()">Add App</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT APP MODAL -->
+<div id="edit-ad-modal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <h3>✏️ Edit App Value</h3>
+    <input type="hidden" id="edit-ad-id">
+    <div class="form-group">
+      <label>New Value ($)</label>
+      <input type="number" id="edit-ad-value" placeholder="0.50" step="0.01" min="0.01">
+    </div>
+    <div class="modal-btns">
+      <button class="btn-outline" onclick="closeEditAdModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveEditAd()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD USER MODAL -->
+<div id="add-user-modal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <h3>Create New User</h3>
+    <div class="form-group">
+      <label>Username *</label>
+      <input type="text" id="new-username" placeholder="Enter username">
+    </div>
+    <div class="form-group">
+      <label>Email *</label>
+      <input type="email" id="new-email" placeholder="user@example.com">
+    </div>
+    <div class="form-group">
+      <label>Phone *</label>
+      <input type="tel" id="new-phone" placeholder="+1 555 123 4567">
+    </div>
+    <div class="form-group">
+      <label>Password *</label>
+      <input type="password" id="new-password" placeholder="Min 4 characters">
+    </div>
+    <div class="form-group">
+      <label>Withdraw Password *</label>
+      <input type="password" id="new-withdraw-password" placeholder="Min 4 characters">
+    </div>
+    <div class="form-group">
+      <label>Tier</label>
+      <select id="new-tier">
+        <option>Starter</option>
+        <option>Regular</option>
+        <option>Pro Earner</option>
+        <option>Premium</option>
+      </select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-outline" onclick="closeAddUserModal()">Cancel</button>
+      <button class="btn-primary" onclick="createNewUser()">Create User</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SPECIAL APP MODAL -->
+<div id="add-special-app-modal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <h3>⭐ Add Special App</h3>
+    <div class="form-group">
+      <label>App Name *</label>
+      <input type="text" id="sa-name" placeholder="e.g. Premium Task">
+    </div>
+    <div class="form-group">
+      <label>Icon Emoji</label>
+      <input type="text" id="sa-icon" placeholder="⭐" maxlength="4">
+    </div>
+    <div class="form-group">
+      <label>Icon URL <small style="color:var(--text3)">(optional)</small></label>
+      <input type="url" id="sa-icon-url" placeholder="https://...">
+    </div>
+    <div class="form-group">
+      <label>Value (USD) *</label>
+      <input type="number" id="sa-value" placeholder="e.g. 50.00" min="0.01" step="0.01">
+    </div>
+    <div class="modal-btns">
+      <button class="btn-outline" onclick="closeAddSpecialAppModal()">Cancel</button>
+      <button class="btn-primary" onclick="addSpecialApp()">Add App</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONSECUTIVE ORDER MODAL -->
+<div id="consecutive-order-modal" class="modal-overlay" style="display:none">
+  <div class="modal" style="max-width:480px">
+    <h3>📋 Consecutive Order</h3>
+    <p id="co-user-label" style="color:var(--text3);font-size:0.85rem;margin:0 0 1rem"></p>
+
+    <div class="form-group">
+      <label>Filter by Value Range (optional)</label>
+      <div style="display:flex;gap:0.5rem;align-items:center">
+        <input type="number" id="co-val-min" placeholder="Min $" min="0" step="0.01" style="flex:1" oninput="filterSpecialAppsByRange()">
+        <span style="color:var(--text3)">–</span>
+        <input type="number" id="co-val-max" placeholder="Max $" min="0" step="0.01" style="flex:1" oninput="filterSpecialAppsByRange()">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Special App 1 * <small style="color:var(--text3)">(value deducted from balance)</small></label>
+      <select id="co-special-app" onchange="updateCoValueDisplay()">
+        <option value="">— Select a special app —</option>
+      </select>
+      <small id="co-val-display1" style="color:var(--green,#22c55e);font-size:0.78rem;margin-top:0.3rem;display:block"></small>
+    </div>
+
+    <div class="form-group">
+      <label>Special App 2 <small style="color:var(--text3)">(optional — shown immediately after App 1; value displayed only)</small></label>
+      <select id="co-special-app2" onchange="updateCoValueDisplay()">
+        <option value="">— None —</option>
+      </select>
+      <small id="co-val-display2" style="color:#f59e0b;font-size:0.78rem;margin-top:0.3rem;display:block"></small>
+    </div>
+
+    <div class="form-group">
+      <label>Insert at Upload Position *</label>
+      <input type="number" id="co-position" min="1" max="90" value="1">
+      <small style="color:var(--text3);font-size:0.78rem;margin-top:0.3rem;display:block">Position 14 = App 1 appears as the 15th upload. App 2 (if set) appears immediately after.</small>
+    </div>
+    <div class="form-group">
+      <label>Set</label>
+      <select id="co-set">
+        <option value="1">Set 1</option>
+        <option value="2">Set 2</option>
+      </select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-outline btn-sm-danger" onclick="clearConsecutiveOrder()" style="margin-right:auto">🗑 Clear Order</button>
+      <button class="btn-outline" onclick="closeConsecutiveOrderModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveConsecutiveOrder()">Save Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT TIER MODAL -->
+<div id="edit-tier-modal" class="modal-overlay" style="display:none">
+  <div class="modal" style="max-width:380px">
+    <h3>Change User Tier</h3>
+    <p id="edit-tier-user-label" style="color:var(--text3);font-size:0.85rem;margin:0 0 1rem"></p>
+    <div class="form-group">
+      <label>Select New Tier</label>
+      <select id="edit-tier-select">
+        <option value="Starter">🥉 Starter — 1% commission, 80 uploads/day</option>
+        <option value="Regular">🥈 Regular — 1.5% commission, 80 uploads/day</option>
+        <option value="Pro Earner">🥇 Pro Earner — 2% commission, 80 uploads/day</option>
+        <option value="Premium">💎 Premium — 2% commission, 90 uploads/day</option>
+      </select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-outline" onclick="closeEditTierModal()">Cancel</button>
+      <button class="btn-primary" onclick="submitEditTier()">Save Tier</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT SPECIAL APP MODAL -->
+<div id="edit-special-app-modal" class="modal-overlay" style="display:none">
+  <div class="modal" style="max-width:380px">
+    <h3>✏️ Edit Special App</h3>
+    <input type="hidden" id="edit-sa-id">
+    <div class="form-group">
+      <label>App Name</label>
+      <input type="text" id="edit-sa-name" disabled style="opacity:0.6">
+    </div>
+    <div class="form-group">
+      <label>Value (USD) *</label>
+      <input type="number" id="edit-sa-value" min="0.01" step="0.01" placeholder="e.g. 5000.00">
+    </div>
+    <div class="modal-btns">
+      <button class="btn-outline" onclick="closeEditSpecialAppModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveEditSpecialApp()">Save Value</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast" class="toast"></div>
+
+<script src="admin.js"></script>
+</body>

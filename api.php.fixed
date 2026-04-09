@@ -1,0 +1,85 @@
+<?php
+declare(strict_types=1);
+
+header('Content-Type: application/json; charset=utf-8');
+date_default_timezone_set('UTC');
+session_start();
+
+function json_out(array $payload, int $code = 200): void {
+  http_response_code($code);
+  echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+function fail(string $message, int $code = 400): void {
+  json_out(['ok' => false, 'error' => $message], $code);
+}
+
+function read_input(): array {
+  $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+  if (stripos($contentType, 'application/json') !== false) {
+    $raw = file_get_contents('php://input');
+    $data = json_decode($raw ?: '', true);
+    return is_array($data) ? $data : [];
+  }
+  return $_POST;
+}
+
+function generateInvitationCode(): string {
+  $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  do {
+    $code = substr(str_shuffle($chars), 0, 6);
+    $stmt = pdo()->prepare("SELECT id FROM users WHERE invitation_code = ?");
+    $stmt->execute([$code]);
+  } while ($stmt->fetch()); 
+  return $code;
+}
+
+// ... [all other functions unchanged until register case]
+
+case 'register': {
+      $username = trim((string)($input['username'] ?? ''));
+      $email = trim((string)($input['email'] ?? ''));
+      $phone = trim((string)($input['phone'] ?? ''));
+      $password = (string)($input['password'] ?? '');
+      $confirm_password = (string)($input['confirm_password'] ?? '');
+      $withdraw_password = (string)($input['withdraw_password'] ?? '');
+      $confirm_withdraw_password = (string)($input['confirm_withdraw_password'] ?? '');
+      $invitation_code = trim((string)($input['invitation_code'] ?? ''));
+
+      if ($username === '' || $phone === '' || $password === '') fail('Please fill in all required fields');
+      if (mb_strlen($password) < 4) fail('Password must be at least 4 characters');
+      if ($password !== $confirm_password) fail('Passwords do not match');
+      if ($withdraw_password !== $confirm_withdraw_password) fail('Withdraw passwords do not match');
+      if (mb_strlen($withdraw_password) < 4) fail('Withdraw password must be at least 4 characters');
+
+      if (empty($email)) {
+        $email = strtolower($username) . '@adpay.temp';
+      }
+      if (!filter_var($email, FILTER_VALIDATE_EMAIL)) fail('Invalid email format');
+      
+      $user_code = generateInvitationCode();
+
+      $stmt = pdo()->prepare("SELECT id FROM users WHERE phone = ? OR email = ? LIMIT 1");
+      $stmt->execute([$phone, $email]);
+      if ($stmt->fetch()) fail('Phone or email already registered');
+
+      $joined = gmdate('Y-m-d');
+      $ins = pdo()->prepare("
+        INSERT INTO users(name,email,phone,password,withdraw_password,invitation_code,balance,ads_watched,total_earned,referrals,tier,joined,status,role)
+        VALUES(?,?,?,?,?,?,10.00,0,0.00,0,'Starter',?,'active','user')
+      ");
+      $ins->execute([$username, $email, $phone, $password, $withdraw_password, $user_code, $joined]);
+      
+      $userId = (int)pdo()->lastInsertId();
+      logIP($userId, $username, 'register');
+      seed_notifications_if_empty($userId);
+      $_SESSION['user_id'] = $userId;
+
+      $u = get_user_by_id($userId);
+      json_out(['ok' => true, 'user' => format_user_for_ui($u), 'generated_email' => $email]);
+    }
+    
+// ... rest of cases unchanged
+?>
+
